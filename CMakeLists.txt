@@ -39,6 +39,10 @@ if (WIN32)
 
     # Embedded comctl32-v6 manifest (themed dark native controls) + version info.
     target_sources(FlowScale PRIVATE src/app/FlowScale.rc)
+    if(MSVC)
+        # FlowScale.rc already embeds the application manifest as resource 1.
+        target_link_options(FlowScale PRIVATE /MANIFEST:NO)
+    endif()
 
     # Sources include their headers as "mod/Header.h" relative to src/.
     target_include_directories(FlowScale PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
