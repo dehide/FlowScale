@@ -138,12 +138,22 @@ LRESULT MainWindow::Handle(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     }
 
-    case WM_PAINT:
+    case WM_PAINT: {
         RTEnsure();
         RTPaint();
         ValidateRect(hwnd_, nullptr);
+        // The full-window D2D present can cover the native child controls.
+        // Paint them last, including on timer and hover redraws.
+        const int controls[] = { IDC_TARGET, IDC_ALGO, IDC_FGMODE, IDC_QUAL, IDC_FPS_CAP };
+        for (int id : controls) {
+            if (HWND child = GetDlgItem(hwnd_, id)) {
+                InvalidateRect(child, nullptr, TRUE);
+                UpdateWindow(child);
+            }
+        }
         return 0;
 
+    }
     case WM_ERASEBKGND:
         return 1;                                          // D2D covers every pixel
 
@@ -385,6 +395,8 @@ void MainWindow::DrawComboItem(const DRAWITEMSTRUCT* di) const {
 // ------------------------------------------------------------------ layout --
 void MainWindow::MoveChild(int id, int x, int y, int w, int h) {
     HWND c = GetDlgItem(hwnd_, id);
+    // Combo box height includes the expanded list.
+    if (id != IDC_FPS_CAP) h += Dp(192);
     if (c) SetWindowPos(c, nullptr, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
